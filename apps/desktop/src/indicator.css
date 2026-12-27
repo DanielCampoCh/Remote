@@ -1,0 +1,8 @@
+body { display: flex; align-items: center; gap: 10px; padding: 0 12px; overflow: hidden; background: var(--session); color: #fff; font-size: 13px; line-height: 17px; cursor: move; }
+body.paused { background: #5a4a12; }
+#text { flex: 1; min-width: 0; }
+#text > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+button { height: 32px; background: #0004; border-color: #ffffff80; color: #fff; }
+button:hover:not(:disabled) { background: #0007; }
+button:disabled { background: none; color: #ffffffb0; border-color: #ffffff40; }
+:focus-visible { outline-color: #fff; }

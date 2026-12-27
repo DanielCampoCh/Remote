@@ -1,0 +1,23 @@
+[package]
+name = "dch-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dch-crypto = { version = "0.1.0", path = "../dch-crypto" }
+dch-files = { version = "0.1.0", path = "../dch-files" }
+dch-proto = { version = "0.1.0", path = "../dch-proto" }
+dch-session = { version = "0.1.0", path = "../dch-session" }
+dch-transport = { version = "0.1.0", path = "../dch-transport" }
+thiserror = "2.0.24"
+tokio = { version = "1.55.0", features = ["rt", "time", "sync", "macros"] }
+tracing = "0.1.45"
+
+[target."cfg(windows)".dev-dependencies]
+windows = { version = "0.101.0", features = ["Win32_UI_Input_KeyboardAndMouse"] }

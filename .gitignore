@@ -1,0 +1,13 @@
+/target/
+node_modules/
+/apps/desktop/dist/
+/apps/desktop/src-tauri/gen/
+
+# Claves, copias y configuración privada: no deben subirse nunca.
+*.key
+*.pem
+*.pfx
+.env
+respaldo*
+*.tgz
+/servidor/

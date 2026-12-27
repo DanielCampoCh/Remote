@@ -1,0 +1,33 @@
+[package]
+name = "dch-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+dch-client = { path = "../../../crates/dch-client" }
+dch-crypto = { path = "../../../crates/dch-crypto" }
+dch-host = { path = "../../../crates/dch-host" }
+dch-input = { path = "../../../crates/dch-input" }
+dch-proto = { path = "../../../crates/dch-proto" }
+dch-service = { path = "../../../crates/dch-service" }
+dch-session = { path = "../../../crates/dch-session" }
+dch-store = { path = "../../../crates/dch-store" }
+dch-transport = { path = "../../../crates/dch-transport" }
+rfd = { version = "0.17", default-features = false }
+serde = { version = "1", features = ["derive"] }
+# Con `custom-protocol` la interfaz va siempre incluida en el ejecutable.
+tauri = { version = "2.12.7", features = ["custom-protocol", "tray-icon"] }
+tauri-plugin-single-instance = "2.5.5"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+windows-registry = "0.6"

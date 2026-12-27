@@ -1,0 +1,31 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "DCH",
+    "copyright": "Copyright (C) 2026 DCH. AGPL-3.0-only",
+    "shortDescription": "Asistencia remota propia",
+    "resources": {
+      "../../../target/instalador/dch-service.exe": "dch-service.exe",
+      "../../../target/instalador/LICENCIA.txt": "LICENCIA.txt",
+      "../../../target/instalador/LICENCIAS-DE-TERCEROS.txt": "LICENCIAS-DE-TERCEROS.txt"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "perMachine",
+        "languages": [
+          "Spanish"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "instalador.nsh"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  --ground: #f7f8f8; --surface: #fff; --raised: #f3f4f4; --active: #e9ebeb;
+  --border: #e5e8e8; --rule: #eff1f1; --control: #ccd2d2;
+  --text: #131616; --muted: #535b5b; --accent: #0a6b5c;
+  --primary: #1b2020; --on-primary: #fff; --primary-hover: #333a3a;
+  --positive-bg: #dcf3ea; --positive-ink: #07382d;
+  --negative: #b3261e; --negative-bg: #fdebe9; --negative-ink: #7d1a15;
+  --session: #a52a2a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #111212; --surface: #191a1a; --raised: #222424; --active: #2a2c2c;
+    --border: #2c2f2f; --rule: #242626; --control: #4a4f4f;
+    --text: #f4f6f6; --muted: #aeb5b5; --accent: #52c5ae;
+    --primary: #f1f3f3; --on-primary: #131616; --primary-hover: #d5d9d9;
+    --positive-bg: #15302a; --positive-ink: #7bdac6;
+    --negative: #f0857d; --negative-bg: #361c1a; --negative-ink: #f5a9a3;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--ground); color: var(--text);
+  font: 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none; cursor: default;
+}
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  height: 34px; padding: 0 14px; border: 1px solid var(--control); border-radius: 6px;
+  background: var(--surface); white-space: nowrap;
+}
+button:hover:not(:disabled) { background: var(--raised); }
+button:active:not(:disabled) { background: var(--active); }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+button.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+button.link { border: 0; background: none; padding: 0 4px; height: 26px; color: var(--accent); }
+button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
+button.danger { color: var(--negative); }
+button:disabled { color: var(--muted); background: var(--raised); border-color: var(--border); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.copyable { user-select: text; cursor: text; }

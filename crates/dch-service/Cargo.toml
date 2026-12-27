@@ -1,0 +1,37 @@
+[package]
+name = "dch-service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dch-crypto = { version = "0.1.0", path = "../dch-crypto" }
+dch-files = { version = "0.1.0", path = "../dch-files" }
+dch-host = { version = "0.1.0", path = "../dch-host" }
+dch-input = { version = "0.1.0", path = "../dch-input" }
+dch-media = { version = "0.1.0", path = "../dch-media" }
+dch-proto = { version = "0.1.0", path = "../dch-proto" }
+dch-session = { version = "0.1.0", path = "../dch-session" }
+dch-store = { version = "0.1.0", path = "../dch-store" }
+dch-transport = { version = "0.1.0", path = "../dch-transport" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Environment", "Win32_System_JobObjects", "Win32_System_LibraryLoader", "Win32_System_Pipes", "Win32_System_RemoteDesktop", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
+windows-registry = "0.6"
+windows-service = "0.8"
+
+[dev-dependencies]
+dch-client = { version = "0.1.0", path = "../dch-client" }
+
+[target."cfg(windows)".dev-dependencies]
+windows = { version = "0.101.0", features = ["Win32_UI_Input_KeyboardAndMouse"] }

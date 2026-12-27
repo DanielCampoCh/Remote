@@ -1,0 +1,21 @@
+[package]
+name = "dch-lab"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dch-client = { path = "../dch-client" }
+dch-crypto = { path = "../dch-crypto" }
+dch-host = { path = "../dch-host" }
+dch-media = { path = "../dch-media" }
+dch-proto = { path = "../dch-proto" }
+dch-session = { path = "../dch-session" }
+dch-transport = { path = "../dch-transport" }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }

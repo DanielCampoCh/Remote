@@ -1,0 +1,25 @@
+[package]
+name = "dch-transport"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+data-encoding = "2.11.1"
+dch-crypto = { version = "0.1.0", path = "../dch-crypto" }
+dch-proto = { version = "0.1.0", path = "../dch-proto" }
+iroh = { version = "=1.7.0", default-features = false, features = ["tls-ring"] }
+iroh-relay = { version = "=1.7.0", default-features = false }
+rand = "0.8"
+swarm-discovery = "=0.6.6"
+thiserror = "2.0.24"
+tokio = { version = "1.55.0", features = ["net", "rt", "time", "sync", "macros"] }
+tracing = "0.1.45"
+
+[dev-dependencies]
+tokio = { version = "1.55.0", features = ["full"] }

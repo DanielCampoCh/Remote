@@ -1,0 +1,27 @@
+# Uso: ver docs/12-servidor.md
+services:
+  dch-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["--dominio", "${DOMINIO:?falta DOMINIO en deploy/.env}", "--correo", "${CORREO:?falta CORREO en deploy/.env}"]
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "7842:7842/udp"
+      - "47111:47111/udp"
+    # El servidor también se conecta a su propio relay: así no depende de que la red de la VPS
+    # deje volver a entrar por la dirección pública.
+    extra_hosts:
+      - "${DOMINIO}:127.0.0.1"
+    # Permite abrir los puertos 80 y 443 sin ser root.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    volumes:
+      - datos:/datos
+    restart: unless-stopped
+volumes:
+  datos:

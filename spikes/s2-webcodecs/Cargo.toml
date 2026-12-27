@@ -1,0 +1,10 @@
+[package]
+name = "s2-webcodecs"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+tao = "0.38.0"
+wry = "0.58.2"

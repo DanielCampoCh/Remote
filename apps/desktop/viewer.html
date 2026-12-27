@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Visor</title>
+    <link rel="stylesheet" href="/src/base.css" />
+    <link rel="stylesheet" href="/src/viewer.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <span id="info" role="status">Conectando la imagen</span>
+      <span id="local" role="status" hidden>Teclado en este equipo. Pulsa la imagen o Esc para devolverlo.</span>
+      <select id="monitor" aria-label="Monitor del otro equipo" hidden></select>
+      <button id="size" type="button" title="Cada píxel del otro equipo ocupa uno de este">Tamaño real</button>
+      <button id="keys" type="button" popovertarget="combos" hidden>Enviar teclas</button>
+      <button id="switch" type="button" title="Muestra la pantalla de inicio de sesión sin cerrar lo que está abierto" hidden>Cambiar de usuario</button>
+      <button id="files" type="button" aria-expanded="false" aria-controls="panel" hidden>Archivos</button>
+      <button id="full" type="button">Pantalla completa</button>
+      <button id="end" type="button">Finalizar</button>
+    </header>
+    <div id="combos" popover>
+      <p>No hace falta usar este menú: con esta ventana delante, tu teclado ya va al otro equipo. Ctrl+Alt+Inicio lo devuelve a este.</p>
+    </div>
+    <main>
+      <div id="stage">
+        <div id="area">
+          <canvas id="screen" width="16" height="9"></canvas>
+          <canvas id="pointer" hidden></canvas>
+        </div>
+        <div id="message" role="alert">Esperando la imagen…</div>
+      </div>
+      <aside id="panel" aria-label="Archivos" hidden>
+        <div class="top">
+          <button id="up" type="button">Subir</button>
+          <span id="where" class="copyable"></span>
+        </div>
+        <ul id="list"></ul>
+        <p id="problem" role="alert" hidden></p>
+        <div class="send">
+          <button id="send" type="button">Enviar archivos</button>
+          <button id="send-folder" type="button">Enviar carpeta</button>
+        </div>
+        <ul id="jobs" aria-label="Transferencias"></ul>
+        <button id="open" type="button" class="link">Abrir mi carpeta de recibidos</button>
+      </aside>
+    </main>
+    <script type="module" src="/src/viewer.ts"></script>
+  </body>
+</html>

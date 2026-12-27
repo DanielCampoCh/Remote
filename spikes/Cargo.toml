@@ -1,0 +1,7 @@
+# Pruebas técnicas desechables de la Fase 2.0. No forman parte del producto.
+[workspace]
+resolver = "3"
+members = ["s1-capture", "s2-webcodecs", "s3-iroh"]
+
+[profile.release]
+debug = 1

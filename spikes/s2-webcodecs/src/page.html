@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}canvas{width:100vw}</style><canvas id="c"></canvas>
+<script type="module">
+const N=__N__, FPS=__FPS__, say=m=>window.ipc.postMessage(String(m));
+const q=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a.length?a[Math.floor((a.length-1)*p)].toFixed(2):'-'};
+const stat=(n,a)=>`${n}: n=${a.length} p50=${q(a,.5)} p95=${q(a,.95)} p99=${q(a,.99)} max=${q(a,1)} ms`;
+const cv=document.getElementById('c'), g=cv.getContext('2d',{alpha:false,desynchronized:true});
+const load=async i=>{const b=await (await fetch('/'+i)).arrayBuffer();return{key:new DataView(b).getUint32(0,true)!==0,data:new Uint8Array(b,4)}};
+function codecOf(d){for(let i=0;i<d.length-7;i++)if(d[i]===0&&d[i+1]===0&&d[i+2]===1&&(d[i+3]&31)===7)return'avc1.'+[4,5,6].map(k=>d[i+k].toString(16).padStart(2,'0')).join('');throw Error('sin SPS')}
+async function run(name,cfg){
+  const sent=new Map(),dec=[],ipc=[],show=[];let last=0,out=0,maxQ=0,err=null,lastW=0;
+  const d=new VideoDecoder({output:f=>{const t=performance.now(),s=sent.get(f.timestamp);sent.delete(f.timestamp);dec.push(t-s.dec);
+    if(lastW!==f.displayWidth){cv.width=lastW=f.displayWidth;cv.height=f.displayHeight}
+    g.drawImage(f,0,0);last=f.timestamp/1000;f.close();out++;show.push(performance.now()-s.start)},error:e=>err=e});
+  d.configure(cfg);
+  const t0=performance.now();
+  for(let i=0;i<N&&!err;i++){
+    const wait=t0+i*1000/FPS-performance.now(); if(wait>0)await new Promise(r=>setTimeout(r,wait));
+    const start=performance.now(),f=await load(i),t=performance.now();ipc.push(t-start);
+    sent.set(i*1000,{start,dec:t});maxQ=Math.max(maxQ,sent.size);
+    d.decode(new EncodedVideoChunk({type:f.key?'key':'delta',timestamp:i*1000,data:f.data}));
+  }
+  await new Promise(r=>setTimeout(r,500)); const kept=sent.size;
+  if(!err)d.close();
+  // Barra movil de s1-capture: R=96, G=B=224. Se admite un error de 6 por la compresion.
+  const x0=(last*12)%(cv.width-200),p=[...g.getImageData(x0+100,540,1,1).data].slice(0,3),good=p.every((v,i)=>Math.abs(v-[96,224,224][i])<=6);
+  say(`  color fotograma ${last}: ${p} (esperado 96,224,224) ${good?"CORRECTO":"INCORRECTO"}`);
+  say(`[${name}] salidas=${out}/${N} retenidos=${kept} max_en_vuelo=${maxQ} ${err?'ERROR '+err:''}`);
+  say('  '+stat('Rust->JS',ipc));say('  '+stat('decodificacion',dec));say('  '+stat('Rust->canvas',show));
+}
+try{
+  say('contexto seguro: '+isSecureContext+', visible: '+document.visibilityState);
+  const f=await load(0),codec=codecOf(f.data);
+  for(const [n,hw] of [['GPU','prefer-hardware'],['CPU','prefer-software']]){
+    const cfg={codec,hardwareAcceleration:hw,optimizeForLatency:true};
+    const s=await VideoDecoder.isConfigSupported(cfg);
+    if(s.supported)await run(`${n} ${codec}`,cfg);else say(`[${n}] no admitido`);
+  }
+}catch(e){say('ERROR '+e.stack)}
+say('FIN');
+</script>

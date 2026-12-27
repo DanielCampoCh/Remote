@@ -1,0 +1,17 @@
+body { background: var(--surface); }
+#root { height: 100%; padding: 24px; display: flex; flex-direction: column; }
+h1 { font-size: 20px; line-height: 27px; font-weight: 600; }
+h1:focus-visible { outline: none; }
+dl { display: grid; grid-template-columns: 96px 1fr; gap: 9px 12px; margin: 18px 0; }
+dt { color: var(--muted); }
+dd { font-weight: 600; overflow-wrap: anywhere; }
+dd small { display: block; font-size: 12px; line-height: 17px; font-weight: 400; color: var(--muted); }
+.perms { padding: 14px 16px; border-radius: 8px; background: var(--raised); display: grid; gap: 10px; }
+.perms label { display: flex; gap: 10px; align-items: center; }
+.perms input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.warn { margin-top: 14px; color: var(--muted); }
+footer { margin-top: auto; display: flex; align-items: center; gap: 10px; }
+footer span { margin-right: auto; color: var(--muted); font-size: 12px; }
+footer button { height: 38px; min-width: 104px; }
+
+.perms input { flex: none; }
