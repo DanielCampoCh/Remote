@@ -45,7 +45,7 @@ La barra roja seguiría apareciendo, pero es la frontera más delicada y convien
 
 ## Instalar
 
-El archivo es `target\release\bundle\nsis\DCH Remote_0.1.0_x64-setup.exe`. Sirve para Windows 10 y 11 de 64 bits,
+El archivo es `target\release\bundle\nsis\DCH Remote_0.1.1_x64-setup.exe`. Sirve para Windows 10 y 11 de 64 bits,
 pide permiso de administrador e instala WebView2 si falta, para lo que necesita Internet. Además:
 
 - registra el servicio **DCH Remote** (`DCHRemote`);
@@ -86,5 +86,7 @@ node tests/servicio.mjs
 Usan los procesos reales con la cuenta actual, sin instalar nada. Cubren imagen, teclado, portapapeles, archivos,
 barra, historial, rechazo sin aplicación y reinicio del servicio.
 
-**No cubren lo que exige instalarlo:** cambio de usuario, bloqueo, avisos de administrador, cuentas separadas,
-cortafuegos, WebView2 en un equipo sin él, actualización y desinstalación. Sigue sin comprobarse.
+La 0.1.0 se instaló en un equipo el 2026-12-27: el servicio quedó en marcha y la aplicación abre.
+
+**Sigue sin comprobarse:** cambio de usuario, bloqueo, avisos de administrador, cortafuegos, WebView2 en un equipo sin
+él, actualización y desinstalación.

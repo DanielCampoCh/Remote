@@ -9,7 +9,8 @@ autoalojada.
 
 ## Descargar e instalar
 
-**[Instalador para Windows (64 bits)](descargas/DCH-Remote-0.1.0-x64-setup.exe)** · [SHA-256](descargas/SHA256.txt)
+**[Instalador para Windows (64 bits)](descargas/DCH-Remote-0.1.1-x64-setup.exe)** · [SHA-256](descargas/SHA256.txt) ·
+[todas las versiones](https://github.com/DanielCampoCh/Remote/releases)
 
 1. Instálalo en los dos equipos, con la misma versión. Pide permiso de administrador.
 2. En el equipo que recibe la ayuda, abre DCH Remote y comparte el ID y la contraseña.

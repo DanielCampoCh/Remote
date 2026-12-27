@@ -14,7 +14,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (con pruebas aut
 | 3. Funciones avanzadas | En desarrollo. El usuario informó el 2026-12-27 de una prueba correcta con otro equipo, sin detallar qué funciones |
 | 4. Infraestructura | En desarrollo: servidor mínimo; faltan cuentas y consola |
 | 5. Móvil | Pendiente |
-| 6. Instalación y pruebas | En desarrollo: instalador sin firmar y sin probar |
+| 6. Instalación y pruebas | En desarrollo: instalador sin firmar; instalado en un equipo |
 
 ## Detalle
 
@@ -43,7 +43,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (con pruebas aut
 | Portapapeles | 3 | Implementada, solo texto; falta probarla entre dos equipos |
 | Múltiples monitores | 3 | Implementada, de uno en uno; sin pantallas giradas |
 | Calidad adaptativa | 3 | Pendiente |
-| Servicio de Windows y cambio de usuario | 3 | Implementada; probada sin privilegios. **Sin instalar ni probar el cambio de usuario** ([detalle](docs/11-servicio-e-instalador.md)) |
+| Servicio de Windows y cambio de usuario | 3 | Implementada; instalada y en marcha en un equipo el 2026-12-27. **Sin probar el cambio de usuario** ([detalle](docs/11-servicio-e-instalador.md)) |
 | Avisos de administrador (UAC) | 3 | Implementada con el servicio y permiso aparte; **sin probar** |
 | Registro administrativo | 3 | Pendiente |
 | Ctrl+Alt+Supr | 3 | Pendiente |
@@ -56,12 +56,12 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (con pruebas aut
 | Consola administrativa | 4 | Pendiente |
 | Despliegue con Docker | 4 | En desarrollo: imagen construida y probada en un equipo; falta una VPS con dominio |
 | Licencia AGPL-3.0, avisos de terceros y compilación automática | 6 | GitHub genera el instalador; todas las pruebas pasan allí, incluida la sesión completa por el servicio |
-| Firma del instalador (SignPath Foundation) | 6 | Pendiente: hay que publicar el repositorio y solicitarla |
+| Firma del instalador (SignPath Foundation) | 6 | Pendiente: proyecto publicado; SignPath exige además reputación pública |
 | Acceso por Internet sin costo (VPS gratuita de Oracle) | 4 | En desarrollo: instalador en `deploy/oracle`; cuenta creada, a la espera de capacidad gratuita en Bogotá |
 | Varias conexiones salientes a la vez | 2 | Implementada; probada con dos equipos simultáneos |
 | Aplicación Android | 5 | Pendiente |
 | Aplicación iOS | 5 | Pendiente |
-| Instalador | 6 | Implementada, con WebView2 incluido; se genera, pero **no se ha ejecutado** ([detalle](docs/11-servicio-e-instalador.md)) |
+| Instalador | 6 | Implementada; descarga WebView2 si falta. La 0.1.0 se instaló en un equipo el 2026-12-27; faltan la actualización y la desinstalación ([detalle](docs/11-servicio-e-instalador.md)) |
 | Actualizaciones firmadas | 6 | Pendiente |
 | Firma digital de Windows | 6 | Pendiente; requiere certificado |
 

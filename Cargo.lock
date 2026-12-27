@@ -1243,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "dch-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dch-client",
  "dch-crypto",
@@ -1267,7 +1267,7 @@ dependencies = [
 
 [[package]]
 name = "dch-client"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dch-crypto",
  "dch-files",
@@ -1282,7 +1282,7 @@ dependencies = [
 
 [[package]]
 name = "dch-crypto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ed25519-dalek 3.0.0",
  "opaque-ke",
@@ -1296,7 +1296,7 @@ dependencies = [
 
 [[package]]
 name = "dch-files"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fs4",
  "prost",
@@ -1308,7 +1308,7 @@ dependencies = [
 
 [[package]]
 name = "dch-host"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dch-client",
  "dch-crypto",
@@ -1326,7 +1326,7 @@ dependencies = [
 
 [[package]]
 name = "dch-input"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arboard",
  "dch-proto",
@@ -1337,7 +1337,7 @@ dependencies = [
 
 [[package]]
 name = "dch-lab"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dch-client",
  "dch-crypto",
@@ -1352,7 +1352,7 @@ dependencies = [
 
 [[package]]
 name = "dch-media"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dch-proto",
  "tokio",
@@ -1362,7 +1362,7 @@ dependencies = [
 
 [[package]]
 name = "dch-proto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prost",
  "thiserror 2.0.24",
@@ -1370,7 +1370,7 @@ dependencies = [
 
 [[package]]
 name = "dch-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "data-encoding",
  "dch-client",
@@ -1393,7 +1393,7 @@ dependencies = [
 
 [[package]]
 name = "dch-service"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dch-client",
  "dch-crypto",
@@ -1407,6 +1407,7 @@ dependencies = [
  "dch-transport",
  "serde",
  "serde_json",
+ "tauri-winres",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -1417,7 +1418,7 @@ dependencies = [
 
 [[package]]
 name = "dch-session"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dch-proto",
  "thiserror 2.0.24",
@@ -1425,7 +1426,7 @@ dependencies = [
 
 [[package]]
 name = "dch-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rusqlite",
  "serde",
@@ -1436,7 +1437,7 @@ dependencies = [
 
 [[package]]
 name = "dch-transport"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "data-encoding",
  "dch-crypto",
