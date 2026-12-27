@@ -55,7 +55,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (con pruebas aut
 | Acceso desatendido | 4 | Pendiente |
 | Consola administrativa | 4 | Pendiente |
 | Despliegue con Docker | 4 | En desarrollo: imagen construida y probada en un equipo; falta una VPS con dominio |
-| Licencia AGPL-3.0, avisos de terceros y compilación automática | 6 | GitHub genera el instalador; en la primera ejecución falló la prueba del servicio (sin imagen en un equipo sin tarjeta). Corregido, falta confirmarlo allí |
+| Licencia AGPL-3.0, avisos de terceros y compilación automática | 6 | GitHub genera el instalador; todas las pruebas pasan allí, incluida la sesión completa por el servicio |
 | Firma del instalador (SignPath Foundation) | 6 | Pendiente: hay que publicar el repositorio y solicitarla |
 | Acceso por Internet sin costo (VPS gratuita de Oracle) | 4 | En desarrollo: instalador en `deploy/oracle`; cuenta creada, a la espera de capacidad gratuita en Bogotá |
 | Varias conexiones salientes a la vez | 2 | Implementada; probada con dos equipos simultáneos |
