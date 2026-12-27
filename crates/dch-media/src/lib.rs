@@ -3,6 +3,7 @@
 //! Regla central: nunca se acumulan fotogramas. Si el receptor no ha confirmado los anteriores,
 //! no se codifica uno nuevo; cuando pueda recibirlo, verá el estado actual y no el pasado.
 mod cursor;
+mod nv12;
 mod pace;
 #[cfg(windows)]
 mod windows;
@@ -98,6 +99,8 @@ pub struct CaptureOptions {
     pub max_height: u32,
     /// Seguir también los escritorios protegidos. Solo sirve ejecutándose como SYSTEM.
     pub protected: bool,
+    /// No usar la tarjeta gráfica para el vídeo aunque se pueda. Para comprobar esa vía.
+    pub software: bool,
 }
 impl Default for CaptureOptions {
     fn default() -> Self {
@@ -107,6 +110,7 @@ impl Default for CaptureOptions {
             max_width: 3840,
             max_height: 2160,
             protected: false,
+            software: false,
         }
     }
 }

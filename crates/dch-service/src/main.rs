@@ -1,8 +1,9 @@
 #![forbid(unsafe_code)]
 #[cfg(windows)]
 fn main() {
-    let filter = tracing_subscriber::EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| "warn,dch_service=info,dch_host=info,dch_transport=info".into());
+    let filter = tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
+        "warn,dch_service=info,dch_host=info,dch_transport=info,dch_media=info".into()
+    });
     tracing_subscriber::fmt()
         .with_ansi(false)
         .with_env_filter(filter)

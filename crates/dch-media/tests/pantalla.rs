@@ -1,7 +1,12 @@
 //! Captura la pantalla real; no guarda nada. Necesita un escritorio, por eso se pide aparte:
 //! cargo test -p dch-media -- --ignored
 #![cfg(windows)]
-#![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing
+)]
 use std::time::{Duration, Instant};
 
 use dch_media::{CaptureOptions, ScreenCapture, ScreenEvent};
@@ -26,8 +31,27 @@ fn has_sps(d: &[u8]) -> bool {
 #[tokio::test]
 #[ignore = "necesita un escritorio real"]
 async fn captura_codifica_y_se_detiene() {
+    comprueba(CaptureOptions::default()).await
+}
+
+#[tokio::test]
+#[ignore = "necesita un escritorio real"]
+async fn sin_tarjeta_grafica_tambien_hay_imagen() {
+    let software = true;
+    comprueba(CaptureOptions {
+        software,
+        ..CaptureOptions::default()
+    })
+    .await
+}
+
+/// Windows admite una sola captura de cada monitor por proceso: las pruebas se turnan.
+static TURN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+async fn comprueba(options: CaptureOptions) {
+    let _turn = TURN.lock().await;
     let (tx, mut rx) = mpsc::channel(8);
-    let c = ScreenCapture::start(CaptureOptions::default(), tx).unwrap();
+    let c = ScreenCapture::start(options, tx).unwrap();
     let (seq, key, data) = frame(&mut rx).await.unwrap();
     assert!(seq == 1 && key && has_sps(&data), "{seq} {key}");
     let a = c.area.get().unwrap();

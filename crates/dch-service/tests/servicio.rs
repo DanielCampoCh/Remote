@@ -73,11 +73,18 @@ async fn status(app: &mut NamedPipeClient, ok: impl Fn(&Status) -> bool) -> Stat
 }
 async fn frame(s: &Session) {
     let m = s.media();
-    timeout(15 * S, async {
-        while !matches!(m.next().await.unwrap(), Media::Frame { .. }) {}
+    let mut last = None;
+    let got = timeout(15 * S, async {
+        loop {
+            match m.next().await.unwrap() {
+                Media::Frame { .. } => return,
+                Media::Unavailable(i) => last = Some(i),
+                _ => {}
+            }
+        }
     })
-    .await
-    .expect("sin imagen")
+    .await;
+    assert!(got.is_ok(), "sin imagen; último aviso: {last:?}")
 }
 
 #[tokio::test(flavor = "multi_thread")]

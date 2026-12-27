@@ -29,8 +29,8 @@ use windows::{
     core::{Interface, Result},
 };
 
-use crate::{Area, CaptureOptions, Choice, Pace, ScreenEvent, SharedArea, cursor, fit};
-use encoder::Encoder;
+use crate::{Area, CaptureOptions, Choice, Pace, ScreenEvent, SharedArea, cursor, fit, nv12};
+use encoder::{Encoder, Picture};
 
 /// Tras el último cambio se repite la imagen unas veces: el texto quieto gana nitidez.
 const REFINE: u32 = 6;
@@ -38,6 +38,8 @@ const REFINE_EVERY: Duration = Duration::from_millis(80);
 const RETRY: Duration = Duration::from_millis(400);
 /// Si el codificador no entrega un fotograma en este plazo, se reconstruye.
 const ENCODER_TIMEOUT: Duration = Duration::from_secs(2);
+/// Sin tarjeta gráfica todo recae en el procesador: no se envía más que 1080p.
+const CPU_MAX: (u32, u32) = (1920, 1080);
 
 enum Stop {
     /// El receptor se fue o se pidió parar.
@@ -127,14 +129,15 @@ fn find(name: Option<&str>) -> Result<(IDXGIAdapter1, IDXGIOutput1, DXGI_OUTPUT_
     Err(DXGI_ERROR_NOT_FOUND.into())
 }
 
-struct Converter {
+/// Conversión con las funciones de vídeo de la tarjeta.
+struct Gpu {
     video: ID3D11VideoContext,
     processor: ID3D11VideoProcessor,
     stream: [D3D11_VIDEO_PROCESSOR_STREAM; 1],
     targets: Vec<(ID3D11Texture2D, ID3D11VideoProcessorOutputView)>,
     next: usize,
 }
-impl Drop for Converter {
+impl Drop for Gpu {
     fn drop(&mut self) {
         for s in &mut self.stream {
             // SAFETY: se suelta una sola vez; el campo no vuelve a usarse.
@@ -158,13 +161,17 @@ fn texture(dev: &ID3D11Device, (w, h): (u32, u32), format: DXGI_FORMAT) -> Resul
         BindFlags: D3D11_BIND_RENDER_TARGET.0 as u32,
         ..Default::default()
     };
+    create(dev, &d)
+}
+
+fn create(dev: &ID3D11Device, d: &D3D11_TEXTURE2D_DESC) -> Result<ID3D11Texture2D> {
     let mut t = None;
     // SAFETY: descriptor y salida locales.
-    unsafe { dev.CreateTexture2D(&d, None, Some(&mut t))? };
+    unsafe { dev.CreateTexture2D(d, None, Some(&mut t))? };
     t.ok_or_else(|| E_FAIL.into())
 }
 
-impl Converter {
+impl Gpu {
     fn new(
         dev: &ID3D11Device,
         ctx: &ID3D11DeviceContext,
@@ -243,6 +250,100 @@ impl Converter {
     }
 }
 
+/// Conversión con el procesador.
+struct Cpu {
+    ctx: ID3D11DeviceContext,
+    source: ID3D11Texture2D,
+    /// Copia que el procesador puede leer.
+    readable: ID3D11Texture2D,
+    from: (u32, u32),
+    to: (u32, u32),
+    out: Vec<u8>,
+}
+impl Cpu {
+    fn new(
+        dev: &ID3D11Device,
+        ctx: &ID3D11DeviceContext,
+        source: &ID3D11Texture2D,
+        from: (u32, u32),
+        to: (u32, u32),
+    ) -> Result<Self> {
+        let mut d = D3D11_TEXTURE2D_DESC::default();
+        // SAFETY: salida local.
+        unsafe { source.GetDesc(&mut d) };
+        d.Usage = D3D11_USAGE_STAGING;
+        d.BindFlags = 0;
+        d.CPUAccessFlags = D3D11_CPU_ACCESS_READ.0 as u32;
+        Ok(Self {
+            ctx: ctx.clone(),
+            source: source.clone(),
+            readable: create(dev, &d)?,
+            from,
+            to,
+            out: vec![0; nv12::size(to)],
+        })
+    }
+
+    fn convert(&mut self) -> Result<&[u8]> {
+        let mut m = D3D11_MAPPED_SUBRESOURCE::default();
+        // SAFETY: `Map` deja legibles `RowPitch` bytes por fila hasta `Unmap`, y de la última solo
+        // se cuentan los píxeles. La porción no sale de este bloque.
+        unsafe {
+            self.ctx.CopyResource(&self.readable, &self.source);
+            self.ctx
+                .Map(&self.readable, 0, D3D11_MAP_READ, 0, Some(&mut m))?;
+            let pitch = m.RowPitch as usize;
+            let n = pitch * (self.from.1 as usize - 1) + self.from.0 as usize * 4;
+            let src = std::slice::from_raw_parts(m.pData.cast::<u8>(), n);
+            nv12::convert(src, pitch, self.from, self.to, &mut self.out);
+            self.ctx.Unmap(&self.readable, 0);
+        }
+        Ok(&self.out)
+    }
+}
+
+enum Converter {
+    Gpu(Gpu),
+    Cpu(Cpu),
+}
+impl Converter {
+    fn convert(&mut self) -> Result<Picture<'_>> {
+        Ok(match self {
+            Self::Gpu(c) => Picture::Gpu(c.convert()?),
+            Self::Cpu(c) => Picture::Cpu(c.convert()?),
+        })
+    }
+}
+
+/// Sin funciones de vídeo no hay conversión en la tarjeta, pero sí se puede capturar.
+fn device(adapter: &IDXGIAdapter1, video: bool) -> Result<(ID3D11Device, ID3D11DeviceContext)> {
+    let (mut dev, mut ctx) = (None, None);
+    let mut flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+    if video {
+        flags |= D3D11_CREATE_DEVICE_VIDEO_SUPPORT
+    }
+    // SAFETY: salidas locales; el adaptador sigue vivo. El codificador usa el dispositivo desde
+    // sus propios hilos, por eso se protege.
+    unsafe {
+        D3D11CreateDevice(
+            adapter,
+            D3D_DRIVER_TYPE_UNKNOWN,
+            HMODULE::default(),
+            flags,
+            None,
+            D3D11_SDK_VERSION,
+            Some(&mut dev),
+            None,
+            Some(&mut ctx),
+        )?;
+        let (dev, ctx) = (dev.ok_or(E_FAIL)?, ctx.ok_or(E_FAIL)?);
+        let _ = dev
+            .cast::<ID3D11Multithread>()?
+            .SetMultithreadProtected(true);
+        Ok((dev, ctx))
+    }
+}
+
 fn pointer(p: &DXGI_OUTDUPL_POINTER_POSITION, hot: POINT, a: &Area) -> ScreenEvent {
     // Windows da la esquina de la imagen; interesa el punto activo.
     let scale = |v: i32, n: i32| (v.clamp(0, n - 1) as i64 * 65535 / (n - 1).max(1) as i64) as u16;
@@ -289,39 +390,42 @@ fn capture(
         ));
     }
     let size = (area.width as u32, area.height as u32);
-    let to = fit(size.0, size.1, o.max_width, o.max_height);
-    let (mut dev, mut ctx) = (None, None);
-    // SAFETY: salidas locales; el adaptador sigue vivo.
-    unsafe {
-        D3D11CreateDevice(
-            &adapter,
-            D3D_DRIVER_TYPE_UNKNOWN,
-            HMODULE::default(),
-            D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT,
-            None,
-            D3D11_SDK_VERSION,
-            Some(&mut dev),
-            None,
-            Some(&mut ctx),
-        )?;
-    }
-    let (dev, ctx) = (
-        dev.ok_or(windows::core::Error::from(E_FAIL))?,
-        ctx.ok_or(windows::core::Error::from(E_FAIL))?,
-    );
-    // SAFETY: el codificador usa el dispositivo desde sus propios hilos.
-    unsafe {
-        let _ = dev
-            .cast::<ID3D11Multithread>()?
-            .SetMultithreadProtected(true);
-    }
+    let mut to = fit(size.0, size.1, o.max_width, o.max_height);
+    let (dev, ctx) = match device(&adapter, !o.software) {
+        Err(e) if !o.software => {
+            tracing::info!("la tarjeta gráfica no admite vídeo: {e}");
+            device(&adapter, false)?
+        }
+        r => r?,
+    };
     // SAFETY: dispositivo y salida del mismo adaptador.
     let dup = unsafe { output.DuplicateOutput(&dev)? };
     let desktop = texture(&dev, size, DXGI_FORMAT_B8G8R8A8_UNORM)?;
-    let mut converter = Converter::new(&dev, &ctx, &desktop, size, to, o.max_fps)?;
+    // Se prueba con una conversión: hay controladores que solo fallan al usarla.
+    let gpu = if o.software {
+        None
+    } else {
+        Gpu::new(&dev, &ctx, &desktop, size, to, o.max_fps)
+            .and_then(|mut c| c.convert().map(drop).map(|()| c))
+            .inspect_err(|e| tracing::info!("sin conversión de vídeo en la tarjeta: {e}"))
+            .ok()
+    };
+    let hardware = gpu.is_some();
+    let mut converter = match gpu {
+        Some(c) => Converter::Gpu(c),
+        None => {
+            to = fit(
+                size.0,
+                size.1,
+                o.max_width.min(CPU_MAX.0),
+                o.max_height.min(CPU_MAX.1),
+            );
+            Converter::Cpu(Cpu::new(&dev, &ctx, &desktop, size, to)?)
+        }
+    };
     let scale = (to.0 as u64 * to.1 as u64 * 100 / (1920 * 1080)).clamp(40, 300);
     let bitrate = (o.bitrate_1080p as u64 * scale / 100) as u32;
-    let mut enc = Encoder::open(&dev, to, o.max_fps, bitrate)?;
+    let mut enc = Encoder::open(&dev, hardware, to, o.max_fps, bitrate)?;
     tracing::info!("capturando {size:?} como {to:?} con {}", enc.name);
     shared.set(Some(area));
     pace.request_key();

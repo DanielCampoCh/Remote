@@ -9,6 +9,12 @@ use windows::{
     core::{GUID, Interface, PWSTR, Result},
 };
 
+/// Imagen NV12 por codificar.
+pub enum Picture<'a> {
+    Gpu(&'a ID3D11Texture2D),
+    Cpu(&'a [u8]),
+}
+
 pub struct Encoder {
     mft: IMFTransform,
     api: ICodecAPI,
@@ -103,9 +109,16 @@ impl Encoder {
         Some((name, e))
     }
 
-    pub fn open(dev: &ID3D11Device, size: (u32, u32), fps: u32, bitrate: u32) -> Result<Self> {
+    /// Sin `gpu` solo se prueban los codificadores por software.
+    pub fn open(
+        dev: &ID3D11Device,
+        gpu: bool,
+        size: (u32, u32),
+        fps: u32,
+        bitrate: u32,
+    ) -> Result<Self> {
         let mut last = MF_E_TOPO_CODEC_NOT_FOUND.into();
-        for hardware in [true, false] {
+        for hardware in [true, false].into_iter().filter(|h| gpu || !h) {
             for a in list(hardware)? {
                 let name = name_of(&a);
                 match Self::configure(&a, hardware, dev, size, fps, bitrate, name.clone()) {
@@ -203,16 +216,31 @@ impl Encoder {
         Ok(self.events.is_none() || self.room > 0)
     }
 
-    pub fn push(&mut self, t: &ID3D11Texture2D, key: bool) -> Result<()> {
+    pub fn push(&mut self, p: Picture<'_>, key: bool) -> Result<()> {
         // SAFETY: la textura vive en el conversor y no se reutiliza hasta que salga su resultado.
+        // Los bytes se copian a un búfer reservado con su misma longitud.
         unsafe {
             if key {
                 self.api
                     .SetValue(&CODECAPI_AVEncVideoForceKeyFrame, &VARIANT::from(1u32))?;
             }
             let step = 10_000_000 / self.fps as i64;
-            let b = MFCreateDXGISurfaceBuffer(&ID3D11Texture2D::IID, t, 0, false)?;
-            b.SetCurrentLength(b.GetMaxLength()?)?;
+            let b = match p {
+                Picture::Gpu(t) => {
+                    let b = MFCreateDXGISurfaceBuffer(&ID3D11Texture2D::IID, t, 0, false)?;
+                    b.SetCurrentLength(b.GetMaxLength()?)?;
+                    b
+                }
+                Picture::Cpu(d) => {
+                    let b = MFCreateMemoryBuffer(d.len() as u32)?;
+                    let mut to = std::ptr::null_mut();
+                    b.Lock(&mut to, None, None)?;
+                    std::ptr::copy_nonoverlapping(d.as_ptr(), to, d.len());
+                    b.Unlock()?;
+                    b.SetCurrentLength(d.len() as u32)?;
+                    b
+                }
+            };
             let s = MFCreateSample()?;
             s.AddBuffer(&b)?;
             s.SetSampleTime(self.frame * step)?;

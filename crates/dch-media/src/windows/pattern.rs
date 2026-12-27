@@ -1,6 +1,8 @@
 //! Patrón de 16×9 bloques lisos, para comprobar que la imagen llega completa y en su sitio.
 use super::*;
 
+type Size = (u32, u32);
+
 pub struct Encoded {
     pub adapter: String,
     pub encoder: String,
@@ -18,6 +20,7 @@ fn frames(
     dev: &ID3D11Device,
     ctx: &ID3D11DeviceContext,
     enc: &mut Encoder,
+    gpu: bool,
     from: (u32, u32),
     to: (u32, u32),
 ) -> Result<Vec<Vec<u8>>> {
@@ -31,7 +34,11 @@ fn frames(
     let t = texture(dev, from, DXGI_FORMAT_B8G8R8A8_UNORM)?;
     // SAFETY: `px` tiene exactamente las filas indicadas.
     unsafe { ctx.UpdateSubresource(&t, 0, None, px.as_ptr().cast(), from.0 * 4, 0) };
-    let mut conv = Converter::new(dev, ctx, &t, from, to, 30)?;
+    let mut conv = if gpu {
+        Converter::Gpu(Gpu::new(dev, ctx, &t, from, to, 30)?)
+    } else {
+        Converter::Cpu(Cpu::new(dev, ctx, &t, from, to)?)
+    };
     let mut out = vec![];
     let end = Instant::now() + Duration::from_secs(4);
     let mut sent = 0;
@@ -51,7 +58,7 @@ fn frames(
 }
 
 /// Codifica el patrón con todos los adaptadores y codificadores del equipo.
-pub fn encode_pattern(sizes: &[((u32, u32), (u32, u32))]) -> Result<Vec<Encoded>> {
+pub fn encode_pattern(sizes: &[(Size, Size)]) -> Result<Vec<Encoded>> {
     let mut all = vec![];
     // SAFETY: inicialización del hilo y llamadas con salidas locales.
     unsafe {
@@ -62,35 +69,24 @@ pub fn encode_pattern(sizes: &[((u32, u32), (u32, u32))]) -> Result<Vec<Encoded>
             let adapter = String::from_utf16_lossy(&a.GetDesc1()?.Description)
                 .trim_end_matches('\0')
                 .to_owned();
-            let (mut dev, mut ctx) = (None, None);
-            let flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT;
-            let made = D3D11CreateDevice(
-                &a,
-                D3D_DRIVER_TYPE_UNKNOWN,
-                HMODULE::default(),
-                flags,
-                None,
-                D3D11_SDK_VERSION,
-                Some(&mut dev),
-                None,
-                Some(&mut ctx),
-            );
-            let (Ok(()), Some(dev), Some(ctx)) = (made, dev, ctx) else {
+            let Ok((dev, ctx)) = device(&a, true).or_else(|_| device(&a, false)) else {
                 continue;
             };
-            let _ = dev
-                .cast::<ID3D11Multithread>()?
-                .SetMultithreadProtected(true);
             for &(from, to) in sizes {
-                for hardware in [true, false] {
+                for (hardware, gpu) in [(true, true), (false, true), (false, false)] {
                     for n in 0.. {
                         let Some((name, enc)) = Encoder::nth(&dev, hardware, n, to) else {
                             break;
                         };
-                        let result = enc.and_then(|mut e| frames(&dev, &ctx, &mut e, from, to));
+                        let result =
+                            enc.and_then(|mut e| frames(&dev, &ctx, &mut e, gpu, from, to));
                         all.push(Encoded {
                             adapter: adapter.clone(),
-                            encoder: name,
+                            encoder: if gpu {
+                                name
+                            } else {
+                                format!("{name} (sin tarjeta)")
+                            },
                             from,
                             to,
                             result: result.map_err(|e| e.to_string()),

@@ -29,7 +29,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (con pruebas aut
 | Indicador visible de sesión | 2 | Implementada; si se bloquea, la sesión se cierra y se abre otro |
 | Caducidad de sesiones | 2 | Implementada y configurable |
 | Reconexión tras perder la red | 2 | Un corte de menos de 30 s no cierra la sesión; la reconexión posterior está pendiente |
-| Visualización de pantalla | 2 | Implementada; 96 combinaciones de resolución, GPU y codificador comprobadas en un equipo ([detalle](docs/09-pantalla-y-control.md)) |
+| Visualización de pantalla | 2 | Implementada; imagen comprobada en 12 tamaños con cada GPU y codificador de un equipo, y también sin tarjeta gráfica ([detalle](docs/09-pantalla-y-control.md)) |
 | Mouse, teclado y combinaciones | 2 | Implementada: con el visor delante, todo el teclado va al otro equipo (corregido el 2026-12-27; antes Alt+Tab y la tecla Windows no llegaban) |
 | Bloqueo local de la entrada remota | 2 | Implementada, con botón en el indicador; falta el atajo global |
 | Pantalla completa | 2 | Implementada |
@@ -55,7 +55,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (con pruebas aut
 | Acceso desatendido | 4 | Pendiente |
 | Consola administrativa | 4 | Pendiente |
 | Despliegue con Docker | 4 | En desarrollo: imagen construida y probada en un equipo; falta una VPS con dominio |
-| Licencia AGPL-3.0, avisos de terceros y compilación automática | 6 | Preparado; la compilación automática no se ha ejecutado aún en el repositorio |
+| Licencia AGPL-3.0, avisos de terceros y compilación automática | 6 | GitHub genera el instalador; en la primera ejecución falló la prueba del servicio (sin imagen en un equipo sin tarjeta). Corregido, falta confirmarlo allí |
 | Firma del instalador (SignPath Foundation) | 6 | Pendiente: hay que publicar el repositorio y solicitarla |
 | Acceso por Internet sin costo (VPS gratuita de Oracle) | 4 | En desarrollo: instalador en `deploy/oracle`; cuenta creada, a la espera de capacidad gratuita en Bogotá |
 | Varias conexiones salientes a la vez | 2 | Implementada; probada con dos equipos simultáneos |

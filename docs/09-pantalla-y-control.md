@@ -7,7 +7,7 @@ ventanas están en la [aplicación](10-aplicacion.md).
 
 | Parte | Qué hace |
 |---|---|
-| `dch-media` | Captura, conversión de color y H.264 por GPU, o por software a 30 FPS si no hay |
+| `dch-media` | Captura, conversión de color y H.264 por GPU. Sin funciones de vídeo en la tarjeta lo hace el procesador, hasta 1080p y 30 FPS |
 | `dch-input` | Mouse y teclado con `SendInput`; recuerda lo pulsado y siempre lo suelta |
 | `dch-host` | Aplica los permisos: sin permiso de ver no hay captura; sin permiso de control no hay entrada |
 | `dch-client` | Recibe la imagen, envía la entrada y traduce las teclas |
@@ -73,4 +73,5 @@ soltar al pausar) y las pruebas detectaron las cuatro.
 - La tecla Pausa no se envía.
 - La calidad es fija (8 Mbps a 1080p, según resolución). Con poca red bajan los FPS, no el bitrate.
 - 15 minutos sin mover el mouse ni teclear cierran la sesión, aunque se esté mirando; se cambia en Ajustes.
-- Solo se ha probado con GPU AMD.
+- Con tarjeta gráfica, solo se ha probado AMD. La vía sin tarjeta se comprobó con el controlador básico de
+  Windows (imagen de prueba en 12 tamaños) y con la pantalla real, no en una máquina virtual.
